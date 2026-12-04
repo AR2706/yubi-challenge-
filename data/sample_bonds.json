@@ -1,0 +1,153 @@
+{
+  "portfolio": [
+    {
+      "bond": {
+        "bond_id": "IN-SOV-2034-FIXED",
+        "face_value": "1000",
+        "issue_date": "2024-01-15",
+        "maturity_date": "2034-01-15",
+        "coupon_type": "FIXED",
+        "coupon_rate": "0.0718",
+        "frequency": 2,
+        "day_count": "ACT/ACT ICMA",
+        "business_day_convention": "MODIFIED_FOLLOWING",
+        "stub_type": "SHORT_FRONT",
+        "end_of_month": true,
+        "redemption_price": "100"
+      },
+      "market": {
+        "settlement_date": "2026-04-15",
+        "yield_to_maturity": "0.0685"
+      }
+    },
+    {
+      "bond": {
+        "bond_id": "ZERO-CORP-2031",
+        "face_value": "1000",
+        "issue_date": "2024-06-01",
+        "maturity_date": "2031-06-01",
+        "coupon_type": "ZERO",
+        "coupon_rate": "0",
+        "frequency": 0,
+        "day_count": "ACT/365F",
+        "business_day_convention": "FOLLOWING",
+        "redemption_price": "100"
+      },
+      "market": {
+        "settlement_date": "2026-04-15",
+        "clean_price": "71.45"
+      }
+    },
+    {
+      "bond": {
+        "bond_id": "INFRA-STEPUP-AMORT-2030",
+        "face_value": "10000",
+        "issue_date": "2024-07-01",
+        "maturity_date": "2030-07-01",
+        "coupon_type": "STEP_UP",
+        "coupon_rate": "0.0625",
+        "frequency": 4,
+        "day_count": "30E/360",
+        "business_day_convention": "MODIFIED_FOLLOWING",
+        "step_schedule": [
+          {"effective_date": "2024-07-01", "rate": "0.0625"},
+          {"effective_date": "2027-07-01", "rate": "0.0775"}
+        ],
+        "amortization_schedule": [
+          {"payment_date": "2028-07-01", "principal_fraction": "0.25"},
+          {"payment_date": "2029-07-01", "principal_fraction": "0.25"}
+        ]
+      },
+      "market": {
+        "settlement_date": "2026-04-15",
+        "yield_to_maturity": "0.0740"
+      }
+    },
+    {
+      "bond": {
+        "bond_id": "FRN-STUB-2029",
+        "face_value": "1000",
+        "issue_date": "2025-02-10",
+        "maturity_date": "2029-06-30",
+        "coupon_type": "FLOATING",
+        "coupon_rate": "0",
+        "floating_spread": "0.0145",
+        "reference_rate": "0.0520",
+        "frequency": 4,
+        "day_count": "ACT/360",
+        "business_day_convention": "MODIFIED_FOLLOWING",
+        "stub_type": "SHORT_FRONT",
+        "end_of_month": true,
+        "holidays": ["2026-06-30", "2027-06-30"]
+      },
+      "market": {
+        "settlement_date": "2026-04-15",
+        "clean_price": "99.85"
+      }
+    },
+    {
+      "bond": {
+        "bond_id": "CORP-ZCURVE-2032",
+        "face_value": "1000",
+        "issue_date": "2025-01-15",
+        "maturity_date": "2032-01-15",
+        "coupon_type": "FIXED",
+        "coupon_rate": "0.0680",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "business_day_convention": "UNADJUSTED"
+      },
+      "market": {
+        "settlement_date": "2026-04-15",
+        "zero_curve": [
+          {"tenor_years": "1.0", "zero_rate": "0.0560"},
+          {"tenor_years": "3.0", "zero_rate": "0.0610"},
+          {"tenor_years": "5.0", "zero_rate": "0.0645"},
+          {"tenor_years": "10.0", "zero_rate": "0.0690"}
+        ],
+        "benchmark_spread": "0.0095",
+        "compounding_frequency": 0
+      }
+    }
+  ],
+  "elasticity_scenario": {
+    "bond": {
+      "bond_id": "IN-SOV-2034-FIXED",
+      "face_value": "1000",
+      "issue_date": "2024-01-15",
+      "maturity_date": "2034-01-15",
+      "coupon_type": "FIXED",
+      "coupon_rate": "0.0718",
+      "frequency": 2,
+      "day_count": "ACT/ACT ICMA",
+      "business_day_convention": "MODIFIED_FOLLOWING"
+    },
+    "settlement_date": "2026-04-15",
+    "benchmark_yield": "0.0620",
+    "elasticity_spec": {
+      "model_type": "LOGISTIC_SPREAD",
+      "reference_price": 102.0,
+      "reference_demand": 1000.0,
+      "target_supply": 1000.0,
+      "order_shock": 250.0,
+      "tranches": [
+        {
+          "tranche_id": "INSURANCE_PENSION",
+          "base_demand": 600.0,
+          "elasticity": 2.1,
+          "max_capacity": 950.0,
+          "spread_slope": 120.0,
+          "mid_spread": 0.0055
+        },
+        {
+          "tranche_id": "PRIMARY_DEALERS",
+          "base_demand": 400.0,
+          "elasticity": 3.8,
+          "max_capacity": 700.0,
+          "spread_slope": 160.0,
+          "mid_spread": 0.0085
+        }
+      ]
+    }
+  }
+}
