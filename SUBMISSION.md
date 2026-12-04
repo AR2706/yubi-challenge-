@@ -1,8 +1,8 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine
-**Candidate Name:** [Candidate Full Name]
-**Institution & Roll Identifier:** [College Name | Roll Number]
-**GitHub Repository Link:** [GitHub Repository URL]
-**Target Commit Hash:** [Exact 7-to-40 character SHA]
+**Candidate Name:** Aritra Pradhan
+**Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11127
+**GitHub Repository Link:** https://github.com/AR2706/yubi-challenge-
+**Target Commit Hash:** a3425227430275c0fde09b3e27ef387c1beddac3
 
 ## 1. Problem Definition
 Fixed-income platforms require deterministic valuation across heterogeneous bonds (fixed, zero-coupon, step-up, floating, amortizing), exact day-count and holiday conventions, reliable YTM inversion, analytical risk Greeks, and demand-elasticity market clearing—without rounding drift or solver divergence.
