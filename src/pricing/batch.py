@@ -245,25 +245,38 @@ def run_shock_grid_csr(
     base_yields: np.ndarray,
     shocks_bps: np.ndarray,
 ) -> np.ndarray:
-    """Compute (n_bonds, n_shocks) clean prices in one vectorized 2D broadcast + reduceat pass."""
+    """Compute (n_bonds, n_shocks) clean prices via L3-cache-resident 1D passes per scenario."""
     n_shocks = len(shocks_bps)
     if n_shocks == 0:
         return np.empty((csr.n_bonds, 0), dtype=np.float64)
 
-    shock_dec = shocks_bps.astype(np.float64)[None, :] / 10_000.0  # (1, S)
-    y_mat = np.repeat(base_yields, csr.cf_counts)[:, None] + shock_dec  # (nnz, S)
-    m_cf = np.repeat(csr.comp_freqs, csr.cf_counts)[:, None]
-    t_cf = csr.year_fracs[:, None]
-
+    base_y_cf = np.repeat(base_yields, csr.cf_counts)
+    m_cf = np.repeat(csr.comp_freqs, csr.cf_counts)
+    t_cf = csr.year_fracs
     is_cont = m_cf == 0.0
+    has_cont = bool(is_cont.any())
+    all_cont = bool(is_cont.all())
     safe_m = np.where(is_cont, 1.0, m_cf)
-    base = np.where(is_cont, 1.0, np.maximum(1e-12, 1.0 + y_mat / safe_m))
-    df = np.where(is_cont, np.exp(-y_mat * t_cf), np.exp(-safe_m * t_cf * np.log(base)))
+    mt_cf = safe_m * t_cf
+    scale = 100.0 / csr.remaining_principals
 
-    pv_cf = csr.cf_values[:, None] * df
-    dirty_vals = np.add.reduceat(pv_cf, csr.bond_offsets, axis=0)
-    clean_vals = dirty_vals - csr.accrued_values[:, None]
-    return clean_vals / csr.remaining_principals[:, None] * 100.0
+    out = np.empty((csr.n_bonds, n_shocks), dtype=np.float64)
+    for j, s_bps in enumerate(shocks_bps):
+        y_cf = base_y_cf + (float(s_bps) / 10_000.0)
+        if not has_cont:
+            log_df = -mt_cf * np.log(np.maximum(1e-12, 1.0 + y_cf / safe_m))
+        elif all_cont:
+            log_df = -y_cf * t_cf
+        else:
+            log_df = np.where(
+                is_cont,
+                -y_cf * t_cf,
+                -mt_cf * np.log(np.maximum(1e-12, 1.0 + y_cf / safe_m)),
+            )
+        pv_cf = csr.cf_values * np.exp(log_df)
+        dirty_vals = np.add.reduceat(pv_cf, csr.bond_offsets)
+        out[:, j] = (dirty_vals - csr.accrued_values) * scale
+    return out
 
 
 def price_batch_csr(
