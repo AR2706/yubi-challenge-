@@ -129,12 +129,13 @@ def compute_discount_times(
     icma_accum: Decimal | None = None
 
     for period in schedule:
+        # Inclusion keys on actual payment_date: a flow rolled past settlement belongs to the buyer.
         if period.payment_date > settlement_date:
             if is_icma:
                 if icma_accum is None:
                     icma_accum = icma_multi_period_fraction(
                         start=settlement_date,
-                        end=period.payment_date,
+                        end=period.accrual_end,
                         frequency=freq,
                         anchor_end=True,
                         preserve_eom=term_sheet.end_of_month,
@@ -143,9 +144,11 @@ def compute_discount_times(
                     icma_accum += period.accrual_factor
                 t_yrs = icma_accum
             else:
+                # Street convention measures discount time to the unadjusted coupon date;
+                # business-day rolls shift cash settlement, not the yield clock.
                 t_yrs = year_fraction(
                     settlement_date,
-                    period.payment_date,
+                    period.accrual_end,
                     term_sheet.day_count,
                 )
             if t_yrs <= Decimal("0"):

@@ -361,7 +361,7 @@ def _generate_synthetic_portfolio(n_bonds: int, seed: int = 42) -> list[PriceReq
 def run_portfolio_benchmark(
     n_bonds: int = 10_000,
     seed: int = 42,
-    repeats: int = 15,
+    repeats: int = 200,
 ) -> BatchBenchmarkReport:
     """Measure CSR compilation, pricing tail latencies, YTM solver, and stress-grid throughput."""
     requests = _generate_synthetic_portfolio(n_bonds=n_bonds, seed=seed)
