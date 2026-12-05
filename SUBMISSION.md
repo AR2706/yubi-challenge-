@@ -2,7 +2,7 @@
 **Candidate Name:** Aritra Pradhan
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11127
 **GitHub Repository Link:** https://github.com/AR2706/yubi-challenge-
-**Target Commit Hash:** 19192cd09630cf19dc72171a385532cf83d8606c
+**Target Commit Hash:** fc61f5867fd01bc56946f1129ce2c4ad94a9afb2
 
 ## 1. Problem Definition
 Fixed-income desks require deterministic valuation across heterogeneous bonds (fixed, zero-coupon, step-up, floating, amortizing), exact day-count and holiday rules, reliable YTM inversion, analytical Greeks, and demand-elasticity market clearing—without rounding drift or solver divergence.
@@ -13,7 +13,7 @@ Fixed-income desks require deterministic valuation across heterogeneous bonds (f
 3. Single-bond/audit calls use a 34-digit `Decimal` kernel; portfolios compile into Compressed Sparse Row (CSR) `NumPy` arrays for vectorized pricing, batched YTM solving, and shock grids.
 4. Issuance desks query `/elasticity` for clearing price $P^*$, yield $y^*$, and spread impact under supply shocks.
 
-**Decision Trade-off:** Splitting an exact `Decimal` audit plane from a `float64` CSR execution plane delivers regulatory accounting precision alongside 327k+ bonds/sec throughput.
+**Decision Trade-off:** Splitting an exact `Decimal` audit plane from a `float64` CSR execution plane delivers regulatory accounting precision alongside 310k+ bonds/sec throughput.
 
 ## 3. User Interface Design
 * **CLI (`make docker-run` / `make run`):** Outputs `pandas` valuation tables, Decimal-vs-CSR parity check, clearing metrics, and latency percentiles.
@@ -39,11 +39,11 @@ Fixed-income desks require deterministic valuation across heterogeneous bonds (f
   * Vectorized Pricing: `p50=32.157 ms`, `p95=57.015 ms`, `p99=79.296 ms` (`310,972 bonds/s`)
   * Batched `RTSAFE` YTM: `352.36 ms` (`28,380 bonds/s`)
   * 11-Scenario Stress Grid (`110,000` valuations): `155.88 ms` (`705,654 valuations/s`, streamed L3-resident 1D passes)
-  * Verification Suite: `57/57` tests passing (`6.27s` in Docker; `9.66s` on Windows 11 host).
+  * Verification Suite: `57/57` tests passing (`6.27s` in Docker; `7.88s` on Windows 11 host).
 
 ## 7. Trade-Off Analysis & Scalability Limits
 * **Trade-offs:** CSR removes zero-padding waste on mixed tenors (`1Y`–`25Y`) at the cost of one-time schedule compilation; Python+NumPy keeps inner loops in C while preserving domain clarity.
-* **10× Bottleneck (`100k` bonds / `4.65M` CFs):** Vectorized pricing stays sub-second (`~0.31s`), while single-threaded Python `Decimal` schedule compilation (`~104s`) dominates.
+* **10× Bottleneck (`100k` bonds / `4.65M` CFs):** Vectorized pricing stays sub-second (`~0.32s`), while single-threaded Python `Decimal` schedule compilation (`~84s`) dominates.
 * **Remediation:** Cache CSR schedules by term-sheet hash, vectorize regular schedule generation in NumPy/Cython, and shard compilation across multiprocessing workers.
 
 ## 8. AI Assistance Audit Log (Mandatory)
