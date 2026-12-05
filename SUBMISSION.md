@@ -2,7 +2,7 @@
 **Candidate Name:** Aritra Pradhan
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11127
 **GitHub Repository Link:** https://github.com/AR2706/yubi-challenge-
-**Target Commit Hash:** 8bbef6b3a409f764232d53d6dc889783c81c6944
+**Target Commit Hash:** 353a5e0147eb376be2caf5bb0dee1b8808cfb2f2
 
 ## 1. Problem Definition
 Fixed-income desks require deterministic valuation across heterogeneous bonds (fixed, zero-coupon, step-up, floating, amortizing), exact day-count and holiday rules, reliable YTM inversion, analytical Greeks, and demand-elasticity market clearing—without rounding drift or solver divergence.
