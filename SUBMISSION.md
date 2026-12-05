@@ -34,12 +34,12 @@ Fixed-income desks require deterministic valuation across heterogeneous bonds (f
 ## 6. Empirical Benchmarks & Performance Metrics
 * **Container Environment:** `python:3.13.1-slim-bookworm` (`requirements.lock`, `NumPy 2.2.0`, `Pandas 2.2.3`, `QuantLib 1.44`, `PYTHONHASHSEED=0`, `seed=42`).
 * **Baseline Workload:** $N=10,000$ heterogeneous bonds (10% zero-coupon, 90% fixed across 4 frequencies, 6 day-counts, 4–24y tenors, `464,854` CFs, `200` benchmark repeats).
-* **Observed Container Results (`docker run` total `35.41s`):**
-  * Schedule Compile: `10,422.30 ms`
-  * Vectorized Pricing: `p50=30.554 ms`, `p95=48.714 ms`, `p99=62.256 ms` (`327,285 bonds/s`)
-  * Batched `RTSAFE` YTM: `293.47 ms` (`34,075 bonds/s`)
-  * 11-Scenario Stress Grid (`110,000` valuations): `2,229.32 ms` (`49,342 valuations/s`)
-  * Verification Suite: `57/57` tests passing (`7.68s` in Docker; `9.66s` on Windows 11 host).
+* **Observed Container Results (`docker run` ~`20s`):**
+  * Schedule Compile: `8,434.65 ms`
+  * Vectorized Pricing: `p50=32.157 ms`, `p95=57.015 ms`, `p99=79.296 ms` (`310,972 bonds/s`)
+  * Batched `RTSAFE` YTM: `352.36 ms` (`28,380 bonds/s`)
+  * 11-Scenario Stress Grid (`110,000` valuations): `155.88 ms` (`705,654 valuations/s`, streamed L3-resident 1D passes)
+  * Verification Suite: `57/57` tests passing (`6.27s` in Docker; `9.66s` on Windows 11 host).
 
 ## 7. Trade-Off Analysis & Scalability Limits
 * **Trade-offs:** CSR removes zero-padding waste on mixed tenors (`1Y`–`25Y`) at the cost of one-time schedule compilation; Python+NumPy keeps inner loops in C while preserving domain clarity.
