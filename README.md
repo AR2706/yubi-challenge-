@@ -4,10 +4,16 @@ A deterministic bond pricing and auction-clearing engine built in Python. It han
 
 ## Quick Start
 
-Everything runs in one command inside a pinned Docker container (`< 1 minute` after image build):
+Everything runs in one command inside a pinned Docker container (`~35s` container run, well under 3 minutes):
 
 ```bash
 make docker-run
+```
+
+Without `make`:
+
+```bash
+docker build -t yubi-bond-pricing:latest . && docker run --rm yubi-bond-pricing:latest
 ```
 
 If you prefer running directly in Python:
@@ -30,9 +36,19 @@ To launch the HTTP API for interactive testing (`http://127.0.0.1:8000/docs`):
 python -m uvicorn src.api.app:app --host 0.0.0.0 --port 8000
 ```
 
-## How It Is Structured
+## Architectural Execution Flow
 
 The main design choice is splitting single-bond accounting from bulk portfolio math while validating all inputs once at the boundary with `Pydantic v2`:
+
+```text
+JSON / API Request
+  └─▶ Pydantic v2 Validation (term_sheet.py)
+        └─▶ Schedule & Day-Count Engine (day_count.py, schedule.py)
+              ├─▶ Audit Path: 34-digit Decimal + RTSAFE YTM (engine.py)
+              ├─▶ Batch Path: CSR NumPy + 1D Shock Streaming (batch.py)
+              └─▶ Demand Clearing: Isoelastic / Logistic Tranches (elasticity.py)
+                    └─▶ CLI Report (cli.py) / FastAPI JSON (app.py)
+```
 
 1. **Boundary & Schedule (`src/models/`, `src/conventions/`):**
    * `term_sheet.py`: Validates dates, coupon types (`FIXED`, `ZERO`, `STEP_UP`, `FLOATING`), stub rules, and amortization schedules.
