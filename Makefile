@@ -4,12 +4,12 @@ IMAGE_NAME ?= yubi-bond-pricing:latest
 .PHONY: setup test run api docker-build docker-run clean
 
 setup:
-	$(PYTHON) -m pip install --no-cache-dir -r requirements.txt
+	$(PYTHON) -m pip install --no-cache-dir --no-deps -r requirements.lock
 
 test:
 	PYTHONHASHSEED=0 $(PYTHON) -m pytest -v
 
-run:
+run: setup
 	PYTHONHASHSEED=0 $(PYTHON) -m pytest -q
 	PYTHONHASHSEED=0 $(PYTHON) -m src.cli --sample data/sample_bonds.json --benchmark-size 10000 --seed 42
 

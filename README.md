@@ -41,14 +41,18 @@ Request / JSON ──► Pydantic v2 TermSheet & MarketQuote (strict invariants)
 
 ## One-Command Execution (`< 3 minutes`)
 
+### Primary One-Command Container Run
+```bash
+make docker-run        # builds the pinned container, runs the full test suite, then the end-to-end CLI
+```
+
 ### Option A: Local Python (`make run`)
 ```bash
-make setup
-make run
+make run               # installs the fully pinned requirements.lock, runs tests, then the CLI
 ```
 Or directly on Windows / without `make`:
 ```powershell
-pip install --no-cache-dir -r requirements.txt
+pip install --no-cache-dir --no-deps -r requirements.lock
 python -m pytest -q
 python -m src.cli --sample data/sample_bonds.json --benchmark-size 10000 --seed 42
 ```
@@ -75,4 +79,4 @@ Endpoints:
 ```bash
 python -m pytest -v
 ```
-Covers day-count leap/EOM edge cases, schedule stub/amortization conservation, Hypothesis property tests (Price ↔ YTM round-trip `< 1e-9`, monotonicity, positive convexity), Decimal-vs-CSR parity (`< 1e-8`), demand monotonicity, extreme yields (`-4%` to `+85%`), and FastAPI adversarial payloads.
+Covers day-count leap/EOM edge cases, schedule stub/amortization conservation, Hypothesis property tests (Price ↔ YTM round-trip `< 1e-9`, monotonicity, positive convexity), Decimal-vs-CSR parity (`< 1e-8`), par identity across 4 frequencies × 3 business-day rolls × 3 day counts, **independent cross-validation against QuantLib 1.44 on 300 fuzzed bonds (`< 1e-9`)**, demand monotonicity, extreme yields (`-4%` to `+85%`), and FastAPI adversarial payloads.

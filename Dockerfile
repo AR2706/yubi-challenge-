@@ -9,8 +9,8 @@ WORKDIR /app
 
 RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.lock .
+RUN pip install --no-cache-dir --no-deps -r requirements.lock
 
 COPY src/ ./src/
 COPY tests/ ./tests/
